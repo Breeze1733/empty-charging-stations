@@ -42,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
     
     private String currentViewMode = "map";
     private boolean isRefreshing = false;
+    private boolean configRefreshTried = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -94,8 +95,40 @@ public class MainActivity extends AppCompatActivity {
         String savedMode = tokenManager.getViewMode();
         setViewMode(savedMode != null ? savedMode : "map", false);
 
+        // Token 失效横幅点击：手动触发远程配置刷新，尝试自动修复
+        bannerTokenWarning.setOnClickListener(v -> {
+            configRefreshTried = false;
+            Toast.makeText(this, "正在尝试自动更新 Token...", Toast.LENGTH_SHORT).show();
+            checkRemoteConfig(true);
+        });
+
         // 首次加载
         fetchStatus();
+
+        // 远程配置：拉取最新 Token 与版本信息（6 小时内拉取过则用缓存判断更新）
+        checkRemoteConfig(false);
+    }
+
+    // ==================== 远程配置与更新检查 ====================
+
+    private void checkRemoteConfig(boolean force) {
+        if (!force && !RemoteConfig.isStale(this, 6 * 60 * 60 * 1000L)) {
+            maybePromptUpdate(RemoteConfig.getCachedUpdate(this));
+            return;
+        }
+        RemoteConfig.fetchAsync(this, (success, tokenChanged, update) -> {
+            if (tokenChanged) {
+                Toast.makeText(this, "Token 已自动更新", Toast.LENGTH_SHORT).show();
+                fetchStatus();
+            }
+            maybePromptUpdate(update);
+        });
+    }
+
+    private void maybePromptUpdate(RemoteConfig.UpdateInfo info) {
+        if (info != null && info.latestVersionCode > UpdateManager.getCurrentVersionCode(this)) {
+            UpdateManager.showUpdateDialog(this, info);
+        }
     }
 
     @Override
@@ -443,6 +476,11 @@ public class MainActivity extends AppCompatActivity {
             bannerTokenWarning.setVisibility(View.VISIBLE);
             tvStatusBadge.setText("Token失效");
             tvStatusBadge.setBackgroundResource(R.drawable.bg_badge_busy);
+            // Token 失效时自动拉取远程配置尝试修复（每次启动只自动尝试一次）
+            if (!configRefreshTried) {
+                configRefreshTried = true;
+                checkRemoteConfig(true);
+            }
         }
 
         // 同步更新两个视图

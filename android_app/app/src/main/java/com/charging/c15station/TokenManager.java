@@ -36,6 +36,10 @@ public class TokenManager {
     }
 
     public String getToken() {
+        String saved = prefs.getString(KEY_TOKEN, "");
+        if (saved != null && !saved.trim().isEmpty()) {
+            return saved.trim();
+        }
         return HARDCODED_TOKEN;
     }
 
