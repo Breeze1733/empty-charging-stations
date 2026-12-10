@@ -8,7 +8,7 @@
 
 ## 使用指南（安装即用）
 
-1. 在安卓手机上下载并安装 [app-release.apk](https://github.com/Breeze1733/empty-charging-stations/releases/download/26_12_10/app-release.apk)（手机 App v1.1.0，约 12.7MB）；
+1. 在安卓手机上下载并安装 [app-release.apk](https://github.com/Breeze1733/empty-charging-stations/releases/download/26_12_10.1/app-release.apk)（手机 App v1.1.1，约 13.4MB）；
 2. 打开 App 即可直接使用！已内置 C15 充电桩默认 Token，无需任何配置，安装即用；
 3. **视图切换**：顶栏右上角设有“切换视图”文字按钮，支持在“真实走廊地图视图”与“电桩卡片列表视图”之间无缝切换；
 4. **实时状态查看**：
